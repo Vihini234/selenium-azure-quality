@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.vihini.qa</groupId>
+    <artifactId>selenium-azure-quality</artifactId>
+    <version>1.0.0</version>
+    <name>Selenium Azure Quality Platform</name>
+
+    <properties>
+        <!-- release (not source/target) also stops you using Java 18+ APIs by accident when building on a newer JDK -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Check Maven Central for the latest versions before you start -->
+        <selenium.version>4.54.0</selenium.version>
+        <testng.version>7.10.2</testng.version>
+        <!-- Same driver version the app gets from Spring Boot 4.2.0 -->
+        <mssql.version>13.6.2.jre11</mssql.version>
+        <!-- Override on the command line: -Dsuite=testng.xml -->
+        <suite>testng.xml</suite>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+        </dependency>
+        <!-- Azure SQL driver: used from Week 2 for database tests -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>${mssql.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>src/test/resources/${suite}</suiteXmlFile>
+                    </suiteXmlFiles>
+                    <!-- Pass -Denv, -Dexecution, -DgridUrl, -Dheadless through to the tests -->
+                    <systemPropertyVariables>
+                        <env>${env}</env>
+                        <execution>${execution}</execution>
+                        <gridUrl>${gridUrl}</gridUrl>
+                        <headless>${headless}</headless>
+                        <bidi>${bidi}</bidi>
+                    </systemPropertyVariables>
+                    <environmentVariables>
+                        <!-- Stop Selenium Manager sending usage stats (noisy warnings behind firewalls and in CI) -->
+                        <SE_AVOID_STATS>true</SE_AVOID_STATS>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

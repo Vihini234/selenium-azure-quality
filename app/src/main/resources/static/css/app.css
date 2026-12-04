@@ -1,0 +1,26 @@
+/* Deliberately small: enough to look tidy in a demo, nothing to maintain. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f5f7; color: #1f2328; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #0b3d5c; color: #fff; }
+.topbar .brand { color: #fff; font-weight: 600; text-decoration: none; }
+.topbar .user { display: flex; gap: 12px; align-items: center; }
+.topbar form { margin: 0; }
+.card { max-width: 960px; margin: 32px auto; padding: 24px 32px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card.narrow { max-width: 480px; }
+.title-row { display: flex; justify-content: space-between; align-items: center; }
+label { display: block; margin-top: 14px; font-weight: 600; }
+input { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1px solid #c9ced6; border-radius: 4px; font: inherit; }
+input[readonly] { background: #eef0f3; }
+button, .button { display: inline-block; padding: 8px 16px; border: 0; border-radius: 4px; background: #0b6bcb; color: #fff; font: inherit; cursor: pointer; text-decoration: none; }
+button.link { background: none; color: #fff; padding: 0; text-decoration: underline; }
+#login-form button, .actions { margin-top: 20px; }
+.actions { display: flex; gap: 16px; align-items: center; }
+#search-form { display: flex; gap: 8px; margin: 16px 0; }
+#search-form input { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.num { text-align: right; }
+.flash { padding: 10px 14px; border-radius: 4px; margin: 12px 0; }
+.flash.success { background: #e6f4ea; color: #14532d; }
+.flash.error { background: #fdecea; color: #7f1d1d; }
+.field-error { color: #b42318; margin: 4px 0 0; font-size: .9em; }

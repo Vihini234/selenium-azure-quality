@@ -1,0 +1,29 @@
+# Local Selenium Grid 4. Image versions are pinned to match the Selenium client in pom.xml
+# (4.54.0; the node image contains Chrome 158). Check hub.docker.com/r/selenium/hub/tags before upgrading.
+#
+# Start (4 nodes): docker compose -f grid/docker-compose.yml up -d
+# Start (1 node):  docker compose -f grid/docker-compose.yml up -d --scale chrome=1
+# UI:              http://localhost:4444/ui
+# Run:             mvn test -Dsuite=testng-grid.xml -Dexecution=grid -DgridUrl=http://localhost:4444 -Dheadless=true
+# Stop:            docker compose -f grid/docker-compose.yml down
+services:
+  selenium-hub:
+    image: selenium/hub:4.54.0-20261124
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.54.0-20261124
+    shm_size: 2gb            # Chrome crashes with Docker's default 64 MB /dev/shm
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      # One browser per node: scaling = number of nodes, which is what KEDA does in Azure (Phase 5)
+      - SE_NODE_MAX_SESSIONS=1
+    deploy:
+      replicas: 4

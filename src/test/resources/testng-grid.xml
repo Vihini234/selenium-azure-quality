@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Same tests as testng.xml, but 8 threads: for a Selenium Grid, where browsers
+     run in containers, not on this machine. Run with -Dsuite=testng-grid.xml -->
+<suite name="Selenium Azure Quality (Grid)" parallel="methods" thread-count="8">
+    <listeners>
+        <listener class-name="com.vihini.qa.listeners.FailureCollector"/>
+    </listeners>
+    <test name="UI tests">
+        <packages>
+            <package name="com.vihini.qa.ui"/>
+            <package name="com.vihini.qa.bidi"/>
+        </packages>
+    </test>
+</suite>

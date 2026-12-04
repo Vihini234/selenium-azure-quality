@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${editing} ? 'Edit product' : 'New product')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="card narrow">
+    <h1 id="form-title" th:text="${editing} ? 'Edit product' : 'New product'">New product</h1>
+
+    <form id="product-form" method="post" th:object="${product}"
+          th:action="${editing} ? @{/products/{id}(id=${productId})} : @{/products}">
+
+        <label for="sku">SKU</label>
+        <input id="sku" type="text" th:field="*{sku}" th:readonly="${editing}" maxlength="30">
+        <p id="sku-error" class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}">error</p>
+
+        <label for="name">Name</label>
+        <input id="name" type="text" th:field="*{name}" maxlength="100">
+        <p id="name-error" class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</p>
+
+        <label for="quantity">Quantity</label>
+        <input id="quantity" type="number" th:field="*{quantity}">
+        <p id="quantity-error" class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">error</p>
+
+        <label for="unitPrice">Unit price</label>
+        <input id="unitPrice" type="number" step="0.01" th:field="*{unitPrice}">
+        <p id="unitPrice-error" class="field-error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}">error</p>
+
+        <div class="actions">
+            <button id="save-button" type="submit">Save</button>
+            <a id="cancel-link" th:href="@{/products}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

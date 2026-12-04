@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Inventory'">Inventory</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="topbar">
+    <a class="brand" th:href="@{/products}">Inventory</a>
+    <div sec:authorize="isAuthenticated()" class="user">
+        <span id="current-user" sec:authentication="name">user</span>
+        <!-- Logout is a POST with a CSRF token, so another site cannot log you out -->
+        <form th:action="@{/logout}" method="post">
+            <button id="logout-button" type="submit" class="link">Log out</button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="flash" th:if="${flash}" id="flash" class="flash success" role="status" th:text="${flash}">message</div>
+
+</body>
+</html>

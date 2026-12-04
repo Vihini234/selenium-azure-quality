@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Products')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="card">
+    <div class="title-row">
+        <h1>Products</h1>
+        <a id="new-product" class="button" th:href="@{/products/new}">New product</a>
+    </div>
+
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <form id="search-form" th:action="@{/products}" method="get" role="search">
+        <input id="search-input" name="q" type="search" th:value="${q}" placeholder="Search by name or SKU"
+               aria-label="Search by name or SKU">
+        <button id="search-button" type="submit">Search</button>
+    </form>
+
+    <p th:if="${products.isEmpty()}" id="no-results">No products found.</p>
+
+    <table th:unless="${products.isEmpty()}" id="products-table">
+        <thead>
+        <tr><th>SKU</th><th>Name</th><th class="num">Quantity</th><th class="num">Unit price</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${products}" th:attr="data-sku=${p.sku()}">
+            <td class="sku" th:text="${p.sku()}">SKU-1</td>
+            <td class="name" th:text="${p.name()}">Name</td>
+            <td class="num quantity" th:text="${p.quantity()}">0</td>
+            <td class="num price" th:text="${#numbers.formatDecimal(p.unitPrice(), 1, 'NONE', 2, 'POINT')}">0.00</td>
+            <td><a class="edit" th:href="@{/products/{id}/edit(id=${p.id()})}">Edit</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

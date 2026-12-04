@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Tests for your own inventory app (UI + Azure SQL). Needs -Denv=dev or -Denv=staging.
+     The practice-site tests stay in testng.xml (env=local). -->
+<suite name="Inventory App" parallel="methods" thread-count="4">
+    <listeners>
+        <listener class-name="com.vihini.qa.listeners.FailureCollector"/>
+    </listeners>
+    <test name="Inventory UI and database tests">
+        <packages>
+            <package name="com.vihini.qa.inventory"/>
+        </packages>
+    </test>
+</suite>
