@@ -1,14 +1,17 @@
 package com.vihini.qa.db;
 
 import com.vihini.qa.config.ConfigManager;
+import org.openqa.selenium.support.ui.FluentWait;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Plain JDBC access to the app's Azure SQL database, used to check that UI actions
@@ -23,6 +26,14 @@ import java.util.Optional;
  * </ul>
  */
 public final class DbClient {
+
+    /**
+     * Azure SQL error numbers that mean "try again shortly", not "you did something wrong":
+     * 40613 database not currently available (e.g. resuming from auto-pause),
+     * 40197 service error during failover/upgrade, 40501 service busy.
+     */
+    private static final Set<Integer> TRANSIENT_ERRORS = Set.of(40613, 40197, 40501);
+    private static final Duration WAKE_UP_TIMEOUT = Duration.ofSeconds(90);
 
     private static final String PRODUCT_COLUMNS =
             "id, sku, name, quantity, unit_price, created_by, created_at, updated_by, updated_at";
@@ -93,9 +104,50 @@ public final class DbClient {
         }
     }
 
+    /**
+     * Opens a connection. If Azure SQL answers "not available yet" (a paused serverless
+     * database resuming, or a short failover), wait for it ONCE, up to WAKE_UP_TIMEOUT,
+     * then give up. Any other error (wrong password, firewall) fails immediately:
+     * retrying those would only hide a real problem.
+     */
     private Connection connect() throws SQLException {
+        try {
+            return open();
+        } catch (SQLException e) {
+            if (!isDatabaseWakingUp(e)) {
+                throw e;
+            }
+            System.err.println("[DbClient] Azure SQL not available yet (error " + e.getErrorCode()
+                    + "), waiting up to " + WAKE_UP_TIMEOUT.toSeconds() + " s for it to resume");
+            return waitForDatabase();
+        }
+    }
+
+    /** Explicit wait (FluentWait), not a sleep: polls until a connection opens or the timeout hits. */
+    private Connection waitForDatabase() {
+        return new FluentWait<>(this)
+                .withTimeout(WAKE_UP_TIMEOUT)
+                .pollingEvery(Duration.ofSeconds(5))
+                .withMessage("Azure SQL did not resume within " + WAKE_UP_TIMEOUT.toSeconds() + " s")
+                .until(client -> {
+                    try {
+                        return client.open();
+                    } catch (SQLException e) {
+                        if (isDatabaseWakingUp(e)) {
+                            return null; // keep waiting
+                        }
+                        throw new IllegalStateException("Database connection failed while waiting", e);
+                    }
+                });
+    }
+
+    private Connection open() throws SQLException {
         // java.sql.DriverManager, not our WebDriver DriverManager: hence the full name.
         return java.sql.DriverManager.getConnection(url, user, password);
+    }
+
+    private static boolean isDatabaseWakingUp(SQLException e) {
+        return TRANSIENT_ERRORS.contains(e.getErrorCode());
     }
 
     private static ProductRow toProduct(ResultSet rs) throws SQLException {
